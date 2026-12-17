@@ -1,12 +1,12 @@
-# Antigravity Hotkeys
+# Hotkeys
 
 Hotkey overrides and sequential "leader key" shortcuts for Obsidian.
 
 ## Install
 
-1. Copy this whole folder to `<your vault>/.obsidian/plugins/antigravity-hotkeys/`
+1. Copy this whole folder to `<your vault>/.obsidian/plugins/hotkeys/`
    (the folder name should match the plugin id in `manifest.json`).
-2. In Obsidian: **Settings → Community plugins → turn off Restricted mode → reload → enable "Antigravity Hotkeys"**.
+2. In Obsidian: **Settings → Community plugins → turn off Restricted mode → reload → enable "Hotkeys"**.
 
 You only need `main.js` and `manifest.json` to run it. The rest is source code.
 
@@ -26,7 +26,7 @@ You only need `main.js` and `manifest.json` to run it. The rest is source code.
 | `Shift+M` | Start/stop audio recorder (needs the core "Audio recorder" plugin) |
 
 `Ctrl+B` normally toggles **bold** and `Ctrl+R` is a reload key in some setups. This plugin overrides them by design.
-Change or remove any of these in **Settings → Antigravity Hotkeys**.
+Change or remove any of these in **Settings → Hotkeys**.
 
 ## How it behaves
 
