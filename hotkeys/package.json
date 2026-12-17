@@ -1,0 +1,21 @@
+{
+    "name": "antigravity-hotkeys",
+    "version": "1.1.0",
+    "description": "Hotkey overrides and sequential leader-key support for Obsidian.",
+    "main": "main.js",
+    "scripts": {
+        "dev": "node esbuild.config.mjs",
+        "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+        "test": "node --test tests/keys.test.mjs tests/smoke.test.mjs"
+    },
+    "keywords": ["obsidian", "plugin", "hotkeys"],
+    "author": "Antigravity",
+    "license": "MIT",
+    "devDependencies": {
+        "@types/node": "^20.11.0",
+        "esbuild": "^0.25.0",
+        "obsidian": "latest",
+        "tslib": "^2.6.2",
+        "typescript": "^5.4.0"
+    }
+}
