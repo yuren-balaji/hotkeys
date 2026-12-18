@@ -18,7 +18,7 @@ import {
     strokeFromEvent,
 } from './keys';
 
-interface AntigravitySettings {
+interface HotkeysSettings {
     keymaps: Record<string, string>;
     sequentialTimeout: number;
     allowPlainKeysWhileTyping: boolean;
@@ -37,7 +37,7 @@ const DEFAULT_KEYMAPS: Record<string, string> = {
     'M': 'record-audio',
 };
 
-const DEFAULT_SETTINGS: AntigravitySettings = {
+const DEFAULT_SETTINGS: HotkeysSettings = {
     keymaps: DEFAULT_KEYMAPS,
     sequentialTimeout: 500,
     allowPlainKeysWhileTyping: false,
@@ -49,7 +49,7 @@ interface CommandManagerLike {
     executeCommandById(id: string): boolean;
 }
 
-const DATALIST_ID = 'antigravity-hotkeys-command-ids';
+const DATALIST_ID = 'hotkeys-command-ids';
 const CANVAS_EMPTY = '{"nodes":[],"edges":[]}';
 
 /** True when the key event came from somewhere the user is typing text. */
@@ -79,8 +79,8 @@ class AddKeymapModal extends Modal {
 
     constructor(
         app: App,
-        private plugin: AntigravityPlugin,
-        private onSubmit: (combo: string, action: string) => void,
+        private plugin: HotkeysPlugin,
+        private onSubmit: (combo: string, action: string) => void | Promise<void>,
     ) {
         super(app);
     }
@@ -167,7 +167,7 @@ class AddKeymapModal extends Modal {
             new Notice('Please enter a command ID.');
             return;
         }
-        this.onSubmit(combo, action);
+        void this.onSubmit(combo, action);
         this.close();
     }
 
@@ -181,8 +181,8 @@ class AddKeymapModal extends Modal {
 /*  Plugin                                                                    */
 /* -------------------------------------------------------------------------- */
 
-export default class AntigravityPlugin extends Plugin {
-    settings!: AntigravitySettings;
+export default class HotkeysPlugin extends Plugin {
+    settings!: HotkeysSettings;
 
     /** When set, the next key strokes are delivered here instead of triggering shortcuts. */
     captureHandler: ((stroke: string) => void) | null = null;
@@ -228,7 +228,7 @@ export default class AntigravityPlugin extends Plugin {
         }
 
         this.statusEl = this.addStatusBarItem();
-        this.statusEl.addClass('antigravity-hotkeys-pending');
+        this.statusEl.addClass('hotkeys-pending');
 
         // Capture phase on the window so we see keys before Obsidian's own hotkeys do.
         this.registerDomEvent(window, 'keydown', this.onKeyDown, true);
@@ -239,12 +239,13 @@ export default class AntigravityPlugin extends Plugin {
             }),
         );
 
-        this.addSettingTab(new AntigravitySettingTab(this.app, this));
+        this.addSettingTab(new HotkeysSettingTab(this.app, this));
     }
 
     onunload() {
         this.captureHandler = null;
         this.clearPending();
+        activeDocument.getElementById(DATALIST_ID)?.remove();
     }
 
     /* ----------------------------- key handling ---------------------------- */
@@ -321,8 +322,8 @@ export default class AntigravityPlugin extends Plugin {
             await fn();
         } catch (e) {
             const msg = e instanceof Error ? e.message : String(e);
-            console.error('[Antigravity Hotkeys]', e);
-            new Notice(`Antigravity Hotkeys: ${msg}`);
+            console.error('[Hotkeys]', e);
+            new Notice(`Hotkeys: ${msg}`);
         }
     }
 
@@ -339,7 +340,7 @@ export default class AntigravityPlugin extends Plugin {
 
         const cmds = this.commandManager;
         if (!cmds.commands[id]) {
-            new Notice(`Antigravity Hotkeys: no command with ID "${id}". Is that plugin enabled?`);
+            new Notice(`Hotkeys: no command with ID "${id}". Is that plugin enabled?`);
             return;
         }
         cmds.executeCommandById(id);
@@ -404,8 +405,8 @@ export default class AntigravityPlugin extends Plugin {
     /* ------------------------------- settings ------------------------------ */
 
     async loadSettings() {
-        const saved = (await this.loadData()) as Partial<AntigravitySettings> | null;
-        const merged: AntigravitySettings = {
+        const saved = (await this.loadData()) as Partial<HotkeysSettings> | null;
+        const merged: HotkeysSettings = {
             keymaps: { ...DEFAULT_KEYMAPS },
             sequentialTimeout: DEFAULT_SETTINGS.sequentialTimeout,
             allowPlainKeysWhileTyping: DEFAULT_SETTINGS.allowPlainKeysWhileTyping,
@@ -465,10 +466,10 @@ export default class AntigravityPlugin extends Plugin {
 /*  Settings tab                                                              */
 /* -------------------------------------------------------------------------- */
 
-class AntigravitySettingTab extends PluginSettingTab {
+class HotkeysSettingTab extends PluginSettingTab {
     private confirmReset = false;
 
-    constructor(app: App, private plugin: AntigravityPlugin) {
+    constructor(app: App, private plugin: HotkeysPlugin) {
         super(app, plugin);
     }
 
@@ -554,14 +555,13 @@ class AntigravitySettingTab extends PluginSettingTab {
                 }),
             );
 
-        new Setting(containerEl)
+        const resetSetting = new Setting(containerEl)
             .setName('Reset keymaps')
             .setDesc('Restore the default keymaps. This removes any you added.')
             .addButton((btn) =>
                 btn
                     .setButtonText(this.confirmReset ? 'Click again to confirm' : 'Reset')
-                    .setWarning()
-                    .onClick(async () => {
+                                        .onClick(async () => {
                         if (!this.confirmReset) {
                             this.confirmReset = true;
                             this.display();
@@ -572,6 +572,7 @@ class AntigravitySettingTab extends PluginSettingTab {
                         this.display();
                     }),
             );
+        resetSetting.controlEl.querySelector('button')?.addClass('mod-warning');
     }
 
     hide(): void {

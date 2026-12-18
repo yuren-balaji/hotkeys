@@ -72,7 +72,7 @@ const inModal = { tagName: "DIV", isContentEditable: false, closest: (sel) => (s
 
 async function boot(activePath = "Notes/a.md") {
     savedData = null; notices.length = 0; executed.length = 0; created.length = 0; opened.length = 0;
-    const p = new PluginClass(mkApp(activePath), { id: "antigravity-hotkeys" });
+    const p = new PluginClass(mkApp(activePath), { id: "hotkeys" });
     await p.onload();
     const handler = p.domEvents.find((d) => d.type === "keydown");
     return { p, press: (o) => { const e = key(o); handler.cb(e); return e; } };
@@ -176,7 +176,7 @@ test("Base folders and canvases get unique names; Dashboard canvas is created on
 
 test("old saved settings with 'ctrl+t+t' are migrated and re-saved", async () => {
     savedData = { keymaps: { "ctrl+t+t": "daily-notes", "ctrl+G": "graph:open" }, sequentialTimeout: 500 };
-    const p = new PluginClass(mkApp("a.md"), { id: "antigravity-hotkeys" });
+    const p = new PluginClass(mkApp("a.md"), { id: "hotkeys" });
     await p.onload();
     assert.deepEqual(savedData.keymaps, { "ctrl+t t": "daily-notes", "ctrl+g": "graph:open" });
 });

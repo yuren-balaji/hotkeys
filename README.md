@@ -1,6 +1,6 @@
 # Hotkeys
 
-Hotkey overrides and sequential "leader key" shortcuts for Obsidian.
+Hotkey overrides and sequential "leader key" shortcuts for Obsidian (desktop only).
 
 ## Install
 

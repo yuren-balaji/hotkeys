@@ -1,7 +1,7 @@
 {
-    "name": "antigravity-hotkeys",
-    "version": "1.1.0",
-    "description": "Hotkey overrides and sequential leader-key support for Obsidian.",
+    "name": "hotkeys",
+    "version": "1.0.0",
+    "description": "Hotkey overrides and sequential leader-key support (e.g. o o, ctrl+t t).",
     "main": "main.js",
     "scripts": {
         "dev": "node esbuild.config.mjs",
@@ -9,7 +9,7 @@
         "test": "node --test tests/keys.test.mjs tests/smoke.test.mjs"
     },
     "keywords": ["obsidian", "plugin", "hotkeys"],
-    "author": "Antigravity",
+    "author": "Yuren Balaji R",
     "license": "MIT",
     "devDependencies": {
         "@types/node": "^20.11.0",
