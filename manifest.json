@@ -2,7 +2,7 @@
     "id": "hotkeys",
     "name": "Hotkeys",
     "version": "1.0.0",
-    "minAppVersion": "1.0.0",
+    "minAppVersion": "1.14.0",
     "description": "Hotkey overrides and sequential leader-key support (e.g. 'o o', 'ctrl+t t').",
     "author": "Yuren Balaji R",
     "authorUrl": "https://github.com/yuren-balaji",
